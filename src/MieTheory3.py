@@ -327,11 +327,11 @@ def mie_theory_coreshell(r1, s1, fv1, paint_core, paint_shell, acr, thickness, d
                 Denx1 = 0.5*sqrt(pi/(2*m1*x))*(m1*x*jv(n-1/2, m1*x)
                                                         +jv(n+1/2, m1*x)
                                                         -m1*x*jv(n+3/2, m1*x)) \
-                                                        /(sqrt(pi*m1*x)*jv(n+1/2, m1*x))
+                                                        /(sqrt(pi*m1*x/2)*jv(n+1/2, m1*x))
                 Denx2 = 0.5*sqrt(pi/(2*m2*x))*(m2*x*jv(n-1/2, m2*x)
                                                         +jv(n+1/2, m2*x)
                                                         -m2*x*jv(n+3/2, m2*x)) \
-                                                        /(sqrt(pi*m2*x)*jv(n+1/2, m2*x))
+                                                        /(sqrt(pi*m2*x/2)*jv(n+1/2, m2*x))
 
                 phiny_m1 = sqrt(pi*y/2)*jv(n-1/2, y)
                 ksen_m1 = sqrt(pi*y/2)*hankel1(n-1/2, y)
@@ -348,7 +348,7 @@ def mie_theory_coreshell(r1, s1, fv1, paint_core, paint_shell, acr, thickness, d
                 cn[n-1] = 2*n+1
 
             # calculate correction of matrix absorption
-            alpha = 4 * pi * r_total / wave[i] * k_m
+            alpha = 4 * pi * r_total[j] / wave[i] * k_m
             if k_m < (5 * 10 ** -7):
                 gamma = 1
             else:
@@ -363,12 +363,12 @@ def mie_theory_coreshell(r1, s1, fv1, paint_core, paint_shell, acr, thickness, d
                 q2 += cn[k] * (abs(an[k]) ** 2 + abs(bn[k]) ** 2)
                 temp = (an[k] + bn[k]) / (m_m ** 2)
                 cext += (wave[i] ** 2 / (2 * pi)) * (cn[k] * temp.real)
-            csca = q2 * (wave[i] ** 2) * exp(-4 * pi * r_total * (m_m.imag) / wave[i]) / (2 * pi * gamma * abs(m_m) ** 2)
-            qsca = csca / (pi * r_total * r_total)
-            qext = cext / (pi * r_total * r_total)
+            csca = q2 * (wave[i] ** 2) * exp(-4 * pi * r_total[j] * (m_m.imag) / wave[i]) / (2 * pi * gamma * abs(m_m) ** 2)
+            qsca = csca / (pi * r_total[j] * r_total[j])
+            qext = cext / (pi * r_total[j] * r_total[j])
 
-            qs_i[j] = (1.5 * qsca * fv1[j] / (2 * r_total)) * 10 ** 4
-            qt = (1.5 * qext * fv1[j] / (2 * r_total)) * 10 ** 4
+            qs_i[j] = (1.5 * qsca * fv1[j] / (2 * r_total[j])) * 10 ** 4
+            qt = (1.5 * qext * fv1[j] / (2 * r_total[j])) * 10 ** 4
             qa_i[j] = qt - qs_i[j]
 
             # compiled function for asymmetry parameter calculation
